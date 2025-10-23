@@ -1,9 +1,4 @@
 # Zotero AI
-An app to use Zotero with LMStudio
-
-
-Author:
-Sherin Sugathan
-
-<a href="https://www.flaticon.com/free-icons/artificial-intelligence" title="artificial intelligence icons">Artificial intelligence icons created by Freepik - Flaticon</a>
-
+An app that lets you use LM Studio with your Zotero library.
+It connects to your Zotero articles through the zotero-mcp-server.
+In work: some app-level settings still need to be preconfigured so everything works out of the box.
