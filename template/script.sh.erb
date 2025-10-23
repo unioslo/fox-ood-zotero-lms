@@ -1,0 +1,102 @@
+cd
+export PS1="[\u@\h \W-Apptainer]\$ "
+# Remove any preconfigured monitors
+#
+if [[ -f "${HOME}/.config/monitors.xml" ]]; then
+  mv "${HOME}/.config/monitors.xml" "${HOME}/.config/monitors.xml.bak"
+fi
+
+# Copy over default panel if doesn't exist, otherwise it will prompt the user
+PANEL_CONFIG="${HOME}/.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml"
+if [[ ! -e "${PANEL_CONFIG}" ]]; then
+  mkdir -p "$(dirname "${PANEL_CONFIG}")"
+  cp "/etc/xdg/xfce4/panel/default.xml" "${PANEL_CONFIG}"
+fi
+
+# Disable startup services
+xfconf-query -c xfce4-session -p /startup/ssh-agent/enabled -n -t bool -s false
+xfconf-query -c xfce4-session -p /startup/gpg-agent/enabled -n -t bool -s false
+
+# Disable useless services on autostart
+AUTOSTART="${HOME}/.config/autostart"
+rm -fr "${AUTOSTART}"    # clean up previous autostarts
+mkdir -p "${AUTOSTART}"
+for service in "pulseaudio" "rhsm-icon" "spice-vdagent" "tracker-extract" "tracker-miner-apps" "tracker-miner-user-guides" "xfce4-power-manager" "xfce-polkit"; do
+  echo -e "[Desktop Entry]\nHidden=true" > "${AUTOSTART}/${service}.desktop"
+done
+
+# Run Xfce4 Terminal as login shell (sets proper TERM)
+TERM_CONFIG="${HOME}/.config/xfce4/terminal/terminalrc"
+if [[ ! -e "${TERM_CONFIG}" ]]; then
+  mkdir -p "$(dirname "${TERM_CONFIG}")"
+  sed 's/^ \{4\}//' > "${TERM_CONFIG}" << EOL
+    [Configuration]
+    CommandLoginShell=TRUE
+EOL
+else
+  sed -i \
+    '/^CommandLoginShell=/{h;s/=.*/=TRUE/};${x;/^$/{s//CommandLoginShell=TRUE/;H};x}' \
+    "${TERM_CONFIG}"
+fi
+
+# launch dbus first through eval becuase it can conflict with a conda environment
+# see https://github.com/OSC/ondemand/issues/700
+eval $(dbus-launch --sh-syntax)
+
+# Set official desktop background:
+#xfconf-query -c xfce4-desktop -p /backdrop/screen0/monitorVNC-0/workspace0/last-image
+
+# No screensaver or power mgmt
+xfconf-query -c xfce4-screensaver -p /saver/enabled -s false
+xfconf-query -c xfce4-screensaver -p /lock/enabled -s false
+
+# Setup working directory
+WORK_DIR="<%= context.working_directory %>"
+mkdir -p "${WORK_DIR}"
+cd "${WORK_DIR}"
+
+module load wget/1.21.3-GCCcore-11.3.0
+
+# Download and extract Zotero if not already present
+ZOTERO_DIR="${WORK_DIR}/Zotero_linux-x86_64"
+if [[ ! -d "${ZOTERO_DIR}" ]]; then
+  echo "Downloading Zotero..."
+  ZOTERO_URL="https://www.zotero.org/download/client/dl?channel=release&platform=linux-x86_64"
+  wget -O zotero.tar.bz2 "${ZOTERO_URL}"
+  echo "Extracting Zotero..."
+  tar -xjf zotero.tar.bz2
+  rm zotero.tar.bz2
+fi
+
+# Download and extract LMStudio if not already present
+LMSTUDIO_DIR="${WORK_DIR}/lmstudio"
+if [[ ! -f "${LMSTUDIO_DIR}/LM_Studio.AppImage" ]]; then
+  echo "Downloading LMStudio..."
+  mkdir -p "${LMSTUDIO_DIR}"
+  LMSTUDIO_URL="https://installers.lmstudio.ai/linux/x64/0.3.30-2/LM-Studio-0.3.30-2-x64.AppImage"
+  wget -O "${LMSTUDIO_DIR}/LM_Studio.AppImage" "${LMSTUDIO_URL}"
+  chmod +x "${LMSTUDIO_DIR}/LM_Studio.AppImage"
+  
+  # Extract AppImage
+  echo "Extracting LMStudio AppImage..."
+  cd "${LMSTUDIO_DIR}"
+  ./LM_Studio.AppImage --appimage-extract
+  cd "${WORK_DIR}"
+fi
+
+# Start up xfce desktop (block until user logs out of desktop)
+(xfce4-session) &
+
+# Load required modules
+module load libGLU/9.0.2-GCCcore-11.3.0
+module load Python/3.11.3-GCCcore-12.3.0
+module load CUDA/12.3.0
+
+# Start Zotero in background
+"${ZOTERO_DIR}/zotero" -no-remote -profile "$HOME/.zotero" &
+
+# Start LMStudio
+exec "${LMSTUDIO_DIR}/squashfs-root/AppRun"
+# <%- if context.ec_gpus.to_i > 0 -%>
+
+# <%- end -%>

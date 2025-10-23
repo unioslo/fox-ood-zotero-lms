@@ -1,0 +1,23 @@
+---
+name: Zotero AI
+category: Interactive Apps
+subcategory: Desktops
+role: batch_connect
+description: |
+    <div><b>This application launches Zotero with AI inference to analyze your research articles and provide key insights.</b></div>
+    <div class="text-center" style="max-width:360px;margin:0 auto">
+    <script
+    src="https://unpkg.com/@lottiefiles/dotlottie-wc@0.6.2/dist/dotlottie-wc.js"
+    type="module"
+    ></script>
+
+    <dotlottie-wc
+    src="https://lottie.host/cf05dc6d-a324-4cf1-b94e-ec3b0c4e6487/EEv2J4h1lC.lottie"
+    style="width: 380px;height: 200px"
+    speed="1"
+    autoplay
+    loop
+    ></dotlottie-wc>
+
+    </div>
+    <div><p>Note: If your research data is not already on EduCloud, please copy it to the Zotero folder in your home directory (~/Zotero)</p></div>
