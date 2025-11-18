@@ -4,7 +4,7 @@ category: Interactive Apps
 subcategory: Desktops
 role: batch_connect
 description: |
-    <div><b>This application launches Zotero with AI inference to analyze your research articles and provide key insights.</b></div>
+    <div><b>This application launches Zotero together with LM Studio's AI inference engine to analyze your research articles and provide key insights.</b></div>
     <div class="text-center" style="max-width:360px;margin:0 auto">
     <script
     src="https://unpkg.com/@lottiefiles/dotlottie-wc@0.6.2/dist/dotlottie-wc.js"
