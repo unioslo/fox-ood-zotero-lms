@@ -84,13 +84,26 @@ if [[ ! -f "${LMSTUDIO_DIR}/LM_Studio.AppImage" ]]; then
   cd "${WORK_DIR}"
 fi
 
-# Start up xfce desktop (block until user logs out of desktop)
-(xfce4-session) &
-
 # Load required modules
 module load libGLU/9.0.2-GCCcore-11.3.0
 module load Python/3.11.3-GCCcore-12.3.0
 module load CUDA/12.3.0
+module load uv/0.2.30-GCCcore-13.3.0
+
+# Setup and install zotero-mcp-server
+VENV_DIR="${WORK_DIR}/zotero_env"
+UV_CACHE_DIR="${WORK_DIR}/.uv_cache"
+export UV_CACHE_DIR="${UV_CACHE_DIR}"
+
+# Create virtual environment
+if [[ ! -f "${VENV_DIR}/bin/zotero-mcp" ]]; then
+  echo "Creating virtual environment and installing zotero-mcp package with uv..."
+  uv venv "${VENV_DIR}"
+  uv pip install --python "${VENV_DIR}/bin/python" "git+https://github.com/54yyyu/zotero-mcp.git"
+fi
+
+# Start up xfce desktop
+(xfce4-session) &
 
 # Start Zotero in background
 "${ZOTERO_DIR}/zotero" -no-remote -profile "$HOME/.zotero" &
